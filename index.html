@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>政务事项运行风险预警处置系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1677ff',
+                        danger: '#f5222d',
+                        warning: '#fa8c16',
+                        success: '#52c41a',
+                        sidebarBg: '#f0f2f5',
+                        cardBg: '#ffffff',
+                        textGray: '#666666'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .card-shadow {
+                box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            }
+            .sidebar-active {
+                background-color: #e6f0ff;
+                color: #1677ff;
+                border-right: 3px solid #1677ff;
+            }
+            .submenu-item {
+                padding-left: 3rem !important;
+                font-size: 12px;
+            }
+            .menu-arrow {
+                transition: transform 0.2s ease;
+            }
+            .menu-arrow-open {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen overflow-hidden flex flex-col">
+    <header class="bg-primary text-white h-10 flex items-center justify-between px-4 shrink-0">
+        <h1 class="text-base font-medium">政务事项运行风险预警处置系统</h1>
+        <div class="flex items-center gap-6">
+            <span class="cursor-pointer"><i class="fa fa-bell-o mr-1"></i>消息</span>
+            <div class="flex items-center">
+                <i class="fa fa-user-o mr-1"></i>管理员，您好！
+                <i class="fa fa-caret-down ml-1 text-xs"></i>
+            </div>
+        </div>
+    </header>
+    <div class="flex flex-1 overflow-hidden">
+        <aside class="w-48 bg-sidebarBg shrink-0 flex flex-col">
+            <a href="#" class="sidebar-active h-10 flex items-center px-4 gap-2 text-sm">
+                <i class="fa fa-home"></i>首页
+            </a>
+            <nav class="flex-1">
+                <div id="riskMenuParent" class="h-10 flex items-center justify-between px-4 gap-2 text-sm text-gray-700 hover:text-primary cursor-pointer" onclick="toggleRiskSubMenu()">
+                    <div class="flex items-center gap-2">
+                        <i class="fa fa-exclamation-triangle"></i>风险预警管理
+                    </div>
+                    <i id="riskArrow" class="fa fa-caret-right menu-arrow text-xs"></i>
+                </div>
+                <div id="riskSubMenu" class="hidden bg-gray-50">
+                    <div class="h-9 flex items-center px-4 gap-2 text-sm text-gray-700 hover:text-primary cursor-pointer submenu-item">
+                        <i class="fa fa-cog"></i>预警规则配置
+                    </div>
+                    <div class="h-9 flex items-center px-4 gap-2 text-sm text-gray-700 hover:text-primary cursor-pointer submenu-item">
+                        <i class="fa fa-list"></i>风险预警列表
+                    </div>
+                </div>
+
+                <div class="h-10 flex items-center px-4 gap-2 text-sm text-gray-700 hover:text-primary cursor-pointer">
+                    <i class="fa fa-list-alt"></i>问题清单管理
+                </div>
+                <div class="h-10 flex items-center px-4 gap-2 text-sm text-gray-700 hover:text-primary cursor-pointer">
+                    <i class="fa fa-eye"></i>处置跟踪与督办
+                </div>
+                <div class="h-10 flex items-center px-4 gap-2 text-sm text-gray-700 hover:text-primary cursor-pointer">
+                    <i class="fa fa-bar-chart"></i>统计分析
+                </div>
+                <div class="h-10 flex items-center px-4 gap-2 text-sm text-gray-700 hover:text-primary cursor-pointer">
+                    <i class="fa fa-cog"></i>系统设置
+                </div>
+            </nav>
+        </aside>
+        <main class="flex-1 overflow-auto p-4">
+            <div class="bg-white w-fit px-3 py-1 rounded-t text-sm mb-4 border border-gray-200">
+                <span class="text-primary">首页</span>
+                <span class="text-gray-400 ml-1">×</span>
+            </div>
+            <h2 class="text-lg font-medium mb-4">政务事项运行风险概览</h2>
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="bg-cardBg rounded p-4 card-shadow flex justify-between items-start">
+                    <div>
+                        <div class="text-sm text-textGray mb-2">预警总数</div>
+                        <div class="text-[32px] font-bold text-gray-800">286</div>
+                        <div class="text-xs mt-1 text-danger"><i class="fa fa-arrow-up"></i> 12.5% 较上月</div>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-primary text-lg">
+                        <i class="fa fa-bell-o"></i>
+                    </div>
+                </div>
+                <div class="bg-cardBg rounded p-4 card-shadow flex justify-between items-start">
+                    <div>
+                        <div class="text-sm text-textGray mb-2">待处置预警</div>
+                        <div class="text-[32px] font-bold text-gray-800">68</div>
+                        <div class="text-xs mt-1 text-warning"><i class="fa fa-arrow-up"></i> 8.3% 较上月</div>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center text-warning text-lg">
+                        <i class="fa fa-clock-o"></i>
+                    </div>
+                </div>
+                <div class="bg-cardBg rounded p-4 card-shadow flex justify-between items-start">
+                    <div>
+                        <div class="text-sm text-textGray mb-2">问题总数</div>
+                        <div class="text-[32px] font-bold text-gray-800">124</div>
+                        <div class="text-xs mt-1 text-success"><i class="fa fa-arrow-down"></i> 5.2% 较上月</div>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center text-danger text-lg">
+                        <i class="fa fa-exclamation-circle"></i>
+                    </div>
+                </div>
+                <div class="bg-cardBg rounded p-4 card-shadow flex justify-between items-start">
+                    <div>
+                        <div class="text-sm text-textGray mb-2">整改完成率</div>
+                        <div class="text-[32px] font-bold text-gray-800">89.7%</div>
+                        <div class="text-xs mt-1 text-success"><i class="fa fa-arrow-up"></i> 3.1% 较上月</div>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center text-success text-lg">
+                        <i class="fa fa-check"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="col-span-2 bg-white rounded p-4 card-shadow">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-medium">近半年预警趋势</h3>
+                        <div class="text-xs border rounded px-2 py-1 flex gap-1">
+                            <span class="bg-primary text-white px-1 rounded">本月</span>
+                            <span class="px-1">本季</span>
+                            <span class="px-1">本年</span>
+                        </div>
+                    </div>
+                    <div id="lineChart" style="height:260px;"></div>
+                </div>
+                <div class="bg-white rounded p-4 card-shadow">
+                    <h3 class="font-medium mb-3">风险类型分布</h3>
+                    <div id="pieChart" style="height:260px;"></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white rounded p-4 card-shadow">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-medium">待处置预警列表</h3>
+                        <a href="#" class="text-primary text-sm">查看全部 ></a>
+                    </div>
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-textGray border-b">
+                                <th class="text-left py-2">预警标题</th>
+                                <th class="text-left py-2">风险等级</th>
+                                <th class="text-left py-2">责任单位</th>
+                                <th class="text-left py-2">剩余时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b">
+                                <td class="py-2">企业开办事项超时未办理预警</td>
+                                <td class="text-danger">高风险</td>
+                                <td>市场监管局</td>
+                                <td>0天2小时</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-2">项目审批材料缺失预警</td>
+                                <td class="text-warning">中风险</td>
+                                <td>发改委</td>
+                                <td>1天8小时</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-2">不动产权证办理异常预警</td>
+                                <td class="text-warning">中风险</td>
+                                <td>规划自然资源局</td>
+                                <td>2天3小时</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-2">社保业务办理超时预警</td>
+                                <td class="text-primary">低风险</td>
+                                <td>人力社保局</td>
+                                <td>3天6小时</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2">公积金贷款审批异常预警</td>
+                                <td class="text-primary">低风险</td>
+                                <td>住房公积金中心</td>
+                                <td>4天1小时</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-white rounded p-4 card-shadow">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-medium">各单位问题整改情况</h3>
+                        <a href="#" class="text-primary text-sm">查看全部 ></a>
+                    </div>
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-textGray border-b">
+                                <th class="text-left py-2">责任单位</th>
+                                <th class="text-center py-2">问题总数</th>
+                                <th class="text-center py-2">已完成</th>
+                                <th class="text-center py-2">整改中</th>
+                                <th class="text-left py-2">整改率</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b">
+                                <td class="py-2">市场监管局</td>
+                                <td class="text-center">36</td>
+                                <td class="text-center">34</td>
+                                <td class="text-center">2</td>
+                                <td class="flex items-center gap-2">
+                                    <div class="w-16 h-2 bg-gray-200 rounded overflow-hidden">
+                                        <div class="h-full bg-success" style="width:94%"></div>
+                                    </div>
+                                    <span>94%</span>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-2">规划自然资源局</td>
+                                <td class="text-center">28</td>
+                                <td class="text-center">25</td>
+                                <td class="text-center">3</td>
+                                <td class="flex items-center gap-2">
+                                    <div class="w-16 h-2 bg-gray-200 rounded overflow-hidden">
+                                        <div class="h-full bg-success" style="width:89%"></div>
+                                    </div>
+                                    <span>89%</span>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-2">发改委</td>
+                                <td class="text-center">22</td>
+                                <td class="text-center">19</td>
+                                <td class="text-center">3</td>
+                                <td class="flex items-center gap-2">
+                                    <div class="w-16 h-2 bg-gray-200 rounded overflow-hidden">
+                                        <div class="h-full bg-success" style="width:86%"></div>
+                                    </div>
+                                    <span>86%</span>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-2">人力社保局</td>
+                                <td class="text-center">18</td>
+                                <td class="text-center">17</td>
+                                <td class="text-center">1</td>
+                                <td class="flex items-center gap-2">
+                                    <div class="w-16 h-2 bg-gray-200 rounded overflow-hidden">
+                                        <div class="h-full bg-success" style="width:94%"></div>
+                                    </div>
+                                    <span>94%</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-2">住房公积金中心</td>
+                                <td class="text-center">12</td>
+                                <td class="text-center">9</td>
+                                <td class="text-center">3</td>
+                                <td class="flex items-center gap-2">
+                                    <div class="w-16 h-2 bg-gray-200 rounded overflow-hidden">
+                                        <div class="h-full bg-success" style="width:75%"></div>
+                                    </div>
+                                    <span>75%</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleRiskSubMenu() {
+            const subMenu = document.getElementById('riskSubMenu');
+            const arrow = document.getElementById('riskArrow');
+            if (subMenu.classList.contains('hidden')) {
+                subMenu.classList.remove('hidden');
+                arrow.classList.add('menu-arrow-open');
+            } else {
+                subMenu.classList.add('hidden');
+                arrow.classList.remove('menu-arrow-open');
+            }
+        }
+
+        const lineChartDom = document.getElementById('lineChart');
+        const lineChart = echarts.init(lineChartDom);
+        const lineOption = {
+            tooltip: { trigger: 'axis' },
+            legend: { data: ['预警总数','已处置'], left: 'center', top: 0 },
+            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+            xAxis: {
+                type: 'category',
+                data: ['1月','2月','3月','4月','5月','6月']
+            },
+            yAxis: { type: 'value' },
+            series: [
+                {
+                    name: '预警总数',
+                    type: 'line',
+                    itemStyle: { color: '#1677ff' },
+                    data: [130,145,120,160,175,200]
+                },
+                {
+                    name: '已处置',
+                    type: 'line',
+                    itemStyle: { color: '#009473' },
+                    data: [90,105,78,132,150,182]
+                }
+            ]
+        };
+        lineChart.setOption(lineOption);
+
+        const pieChartDom = document.getElementById('pieChart');
+        const pieChart = echarts.init(pieChartDom);
+        const pieOption = {
+            tooltip: { trigger: 'item' },
+            legend: {
+                orient: 'vertical',
+                right: 0,
+                top: 'middle',
+                textStyle: { fontSize: 11 },
+                data: ['高风险','中风险','低风险','流程类','数据类','其他类']
+            },
+            series: [
+                {
+                    name: '风险总量',
+                    type: 'pie',
+                    radius: ['50%', '80%'],
+                    center: ['40%', '50%'],
+                    avoidLabelOverlap: false,
+                    label: {
+                        show: true,
+                        position: 'center',
+                        formatter: '286\n风险总量',
+                        fontSize: 16,
+                        fontWeight: 'bold'
+                    },
+                    labelLine: { show: false },
+                    data: [
+                        { value: 52, name: '高风险', itemStyle: { color: '#d92121' } },
+                        { value: 60, name: '中风险', itemStyle: { color: '#fa8c16' } },
+                        { value: 75, name: '低风险', itemStyle: { color: '#1677ff' } },
+                        { value: 40, name: '流程类', itemStyle: { color: '#009473' } },
+                        { value: 32, name: '数据类', itemStyle: { color: '#722ed1' } },
+                        { value: 27, name: '其他类', itemStyle: { color: '#8c8c8c' } }
+                    ]
+                }
+            ]
+        };
+        pieChart.setOption(pieOption);
+
+        window.addEventListener('resize', function() {
+            lineChart.resize();
+            pieChart.resize();
+        })
+    </script>
+</body>
+</html>
